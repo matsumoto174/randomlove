@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>randomlove</title>
+  <meta name="description" content="Spreading random acts of love, one heartbeat at a time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=Jost:wght@200;300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --heart: #e8435a;
+      --heart-dark: #c4334a;
+      --bg: #fdf8f6;
+      --text-muted: #7a6560;
+      --quote-colors: #c05070, #a0456a, #d4607a, #b84060, #8f3d6a, #cc5568, #aa4575;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Jost', sans-serif;
+      position: relative;
+      cursor: default;
+    }
+
+    /* subtle grain texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #stage {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    #wordmark {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: var(--text-muted);
+      text-transform: lowercase;
+    }
+
+    /* THE HEART */
+    #heart-btn {
+      background: none;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 0;
+      line-height: 0;
+      -webkit-tap-highlight-color: transparent;
+      display: block;
+    }
+
+    #heart-btn:focus { outline: none; }
+    #heart-btn:focus-visible { outline: none; }
+
+    #heart-svg {
+      display: block;
+      filter: drop-shadow(0 8px 32px rgba(232, 67, 90, 0.28));
+      transition: filter 0.2s;
+    }
+
+    #heart-btn:hover #heart-svg {
+      filter: drop-shadow(0 12px 48px rgba(232, 67, 90, 0.42));
+    }
+
+    #heart-btn:active #heart-svg {
+      transform: scale(0.95);
+      transition: transform 0.08s;
+    }
+
+    #heart-g {
+      animation: beat 1.15s ease-in-out infinite;
+      transform-origin: 100px 96px;
+    }
+
+    @keyframes beat {
+      0%   { transform: scale(1); }
+      14%  { transform: scale(1.14); }
+      28%  { transform: scale(1.06); }
+      42%  { transform: scale(1.12); }
+      70%  { transform: scale(1); }
+      100% { transform: scale(1); }
+    }
+
+    #counter {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 12px;
+      letter-spacing: 0.25em;
+      color: var(--text-muted);
+      min-height: 18px;
+      text-transform: lowercase;
+      transition: color 0.6s, opacity 0.4s;
+    }
+
+    /* QUOTES — pinned to the edges */
+    .rl-quote {
+      position: fixed;
+      width: 200px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: 15px;
+      line-height: 1.65;
+      pointer-events: none;
+      animation: quotelife 5.2s ease forwards;
+      z-index: 2;
+    }
+
+    @keyframes quotelife {
+      0%   { opacity: 0; transform: translateY(8px); }
+      12%  { opacity: 1; transform: translateY(0); }
+      78%  { opacity: 1; transform: translateY(-4px); }
+      100% { opacity: 0; transform: translateY(-14px); }
+    }
+
+    /* PARTICLES */
+    .rl-particle {
+      position: fixed;
+      pointer-events: none;
+      animation: pfloat 2s ease-out forwards;
+      z-index: 1;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    @keyframes pfloat {
+      0%   { opacity: 0.9; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-80px) scale(0.3); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="stage">
+  <div id="wordmark">randomlove.org</div>
+
+  <button id="heart-btn" aria-label="Spread love">
+    <svg id="heart-svg" width="200" height="192" viewBox="0 0 200 192" xmlns="http://www.w3.org/2000/svg">
+      <g id="heart-g">
+        <path d="M100 170 C100 170 18 118 18 62 C18 34 38 14 62 14 C76 14 88 21 100 36 C112 21 124 14 138 14 C162 14 182 34 182 62 C182 118 100 170 100 170Z"
+              fill="var(--heart)"/>
+        <path d="M46 42 C38 52 35 65 37 76"
+              stroke="rgba(255,255,255,0.28)" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <path d="M58 30 C54 33 51 37 49 42"
+              stroke="rgba(255,255,255,0.18)" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      </g>
+    </svg>
+  </button>
+
+  <div id="counter"></div>
+</div>
+
+<script>
+const quotes = [
+  "Kindness is the language the deaf can hear and the blind can see.",
+  "You are enough, exactly as you are.",
+  "No act of kindness, no matter how small, is ever wasted.",
+  "In a world where you can be anything — be kind.",
+  "Love and kindness are never wasted.",
+  "We rise by lifting others.",
+  "A single act of kindness throws out roots in all directions.",
+  "Be somebody who makes everybody feel like somebody.",
+  "Carry out a random act of kindness with no expectation of reward.",
+  "Too often we underestimate the power of a smile.",
+  "You have the power to make someone's entire day.",
+  "Be the love you never received.",
+  "Scatter kindness everywhere you go.",
+  "The world is changed by your example, not your opinion.",
+  "Give what you didn't get. Love what you didn't have.",
+  "One kind word can change someone's whole world.",
+  "You matter more than you know.",
+  "Do small things with great love.",
+  "Every person you meet is fighting a battle you know nothing about.",
+  "A warm smile is the universal language of kindness.",
+  "Your kindness might be someone's lifeline today.",
+  "Start where you are. Use what you have. Do what you can.",
+  "Love is not something we give or get — it is something we nurture.",
+  "Kind hearts are the gardens where love grows.",
+  "Go and love someone exactly as they are.",
+  "There is no exercise better for the heart than reaching down and lifting people up.",
+  "Wherever there is a human being, there is an opportunity for kindness.",
+  "Love is the bridge between you and everything.",
+  "The smallest act of kindness is worth more than the grandest intention.",
+  "To love and be loved is to feel the sun from both sides.",
+];
+
+const colors = [
+  "#c05070","#a0456a","#d4607a","#b84060",
+  "#8f3d6a","#cc5568","#aa4575","#c06878","#9a3d5a"
+];
+
+let count = 0;
+const usedQ = new Set();
+const btn = document.getElementById('heart-btn');
+const counterEl = document.getElementById('counter');
+
+function getQuote() {
+  if (usedQ.size >= quotes.length) usedQ.clear();
+  let q;
+  do { q = quotes[Math.floor(Math.random() * quotes.length)]; } while (usedQ.has(q));
+  usedQ.add(q);
+  return q;
+}
+
+function spawnQuote() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const el = document.createElement('div');
+  el.className = 'rl-quote';
+  el.textContent = getQuote();
+  el.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+  const side = Math.random() < 0.5 ? 'left' : 'right';
+  const top = vh * 0.1 + Math.random() * vh * 0.7;
+  el.style.top = top + 'px';
+
+  let cx;
+  if (side === 'left') {
+    const left = 12 + Math.random() * (vw * 0.13);
+    el.style.left = left + 'px';
+    el.style.textAlign = 'left';
+    cx = left + 100;
+  } else {
+    const right = 12 + Math.random() * (vw * 0.13);
+    el.style.right = right + 'px';
+    el.style.textAlign = 'right';
+    cx = vw - right - 100;
+  }
+
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 5400);
+
+  return { cx, cy: top + 40 };
+}
+
+function spawnParticles({ cx, cy }) {
+  for (let i = 0; i < 7; i++) {
+    const p = document.createElement('div');
+    p.className = 'rl-particle';
+    p.textContent = '♥';
+    p.style.color = colors[Math.floor(Math.random() * colors.length)];
+    p.style.left = (cx - 6 + (Math.random() * 100 - 50)) + 'px';
+    p.style.top  = (cy + (Math.random() * 60 - 30)) + 'px';
+    p.style.fontSize = (7 + Math.random() * 10) + 'px';
+    p.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 2600);
+  }
+}
+
+function updateCounter() {
+  if (count === 0) {
+    counterEl.textContent = '';
+  } else {
+    counterEl.textContent = count + (count === 1 ? ' love' : ' loves');
+    counterEl.style.color = count >= 10 ? 'var(--heart)' : 'var(--text-muted)';
+  }
+}
+
+btn.addEventListener('click', () => {
+  count++;
+  const pos = spawnQuote();
+  spawnParticles(pos);
+  updateCounter();
+});
+
+// tiny pulse hint after 3s if no interaction
+setTimeout(() => {
+  if (count === 0) {
+    counterEl.textContent = 'tap ♥';
+    counterEl.style.opacity = '0.6';
+  }
+}, 3000);
+</script>
+</body>
+</html>
